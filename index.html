@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e1522">
+<title>Для Шушанны</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Manrope:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --night:#0e1522;
+  --night-2:#141d2e;
+  --cream:#f2ece1;
+  --text:#e9e3d8;
+  --muted:#9aa3b2;
+  --gold:#c8a96a;
+  --line:rgba(200,169,106,.35);
+  --serif:"Cormorant Garamond", Georgia, serif;
+  --sans:"Manrope", system-ui, -apple-system, sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:var(--night);
+  color:var(--text);
+  font-family:var(--sans);
+  font-weight:300;
+  font-size:16px;
+  line-height:1.7;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+body.locked{overflow:hidden}
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+
+/* ---------- вход ---------- */
+#gate{
+  position:fixed;inset:0;z-index:20;
+  display:flex;align-items:center;justify-content:center;
+  padding:24px;
+  background:radial-gradient(120% 80% at 50% 0%, #1a2539 0%, var(--night) 60%);
+  transition:opacity .9s ease, visibility .9s;
+}
+#gate.gone{opacity:0;visibility:hidden}
+.gate-box{width:100%;max-width:360px;text-align:center;position:relative;z-index:2}
+.star{width:22px;height:22px;color:var(--gold);margin:0 auto 22px;display:block}
+.eyebrow{
+  font-size:11px;letter-spacing:.32em;text-transform:uppercase;color:var(--gold);
+}
+.riddle{
+  font-family:var(--serif);font-style:italic;font-size:24px;line-height:1.35;
+  color:var(--cream);margin:18px 0 30px;
+}
+.field{position:relative}
+#answer{
+  width:100%;background:transparent;border:0;border-bottom:1px solid var(--line);
+  color:var(--cream);font:400 18px var(--sans);text-align:center;
+  padding:10px 4px;outline:none;border-radius:0;
+  transition:border-color .3s;
+}
+#answer:focus{border-color:var(--gold)}
+#answer::placeholder{color:#5d6677}
+.btn{
+  margin-top:26px;background:transparent;color:var(--gold);
+  border:1px solid var(--line);border-radius:40px;
+  font:400 13px var(--sans);letter-spacing:.2em;text-transform:uppercase;
+  padding:12px 34px;cursor:pointer;transition:background .3s,color .3s;
+}
+.btn:hover,.btn:active{background:var(--gold);color:var(--night)}
+#hint{min-height:22px;margin-top:18px;font-size:13px;color:var(--muted);transition:opacity .4s}
+.shake{animation:shake .45s}
+@keyframes shake{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+
+/* ---------- общие ---------- */
+main{position:relative;z-index:2}
+section{padding:96px 22px;max-width:760px;margin:0 auto}
+.title{
+  font-family:var(--serif);font-weight:400;font-size:36px;line-height:1.15;
+  color:var(--cream);text-align:center;
+}
+.sub{text-align:center;color:var(--muted);font-size:14px;margin-top:8px}
+.divider{display:flex;align-items:center;gap:14px;justify-content:center;margin:0 auto 28px;color:var(--gold)}
+.divider::before,.divider::after{content:"";width:48px;height:1px;background:var(--line)}
+.divider svg{width:12px;height:12px}
+.reveal{opacity:0;transform:translateY(18px);transition:opacity 1s ease, transform 1s ease}
+.reveal.in{opacity:1;transform:none}
+
+/* ---------- шапка ---------- */
+.hero{
+  min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;padding:40px 22px;max-width:none;
+}
+.hero .eyebrow{margin-bottom:22px}
+.hero h1{
+  font-family:var(--serif);font-weight:400;font-style:italic;
+  font-size:clamp(64px,19vw,120px);line-height:1;color:var(--cream);
+}
+.hero .nick{font-family:var(--serif);font-style:italic;font-size:22px;color:var(--gold);margin-top:10px}
+.together{margin-top:40px;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.together b{display:block;font-family:var(--serif);font-weight:400;font-size:40px;letter-spacing:0;color:var(--cream);text-transform:none;margin-bottom:2px}
+.scroll{position:absolute;bottom:34px;left:50%;width:1px;height:46px;background:linear-gradient(var(--gold),transparent);animation:drip 2.4s ease-in-out infinite}
+@keyframes drip{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+
+/* ---------- письмо ---------- */
+.letter{
+  background:var(--cream);color:#2b2a28;
+  border-radius:4px;padding:40px 28px 36px;
+  box-shadow:0 30px 60px -30px rgba(0,0,0,.6);
+  font-size:16px;line-height:1.85;
+}
+.letter p+p{margin-top:14px}
+.letter .sign{font-family:var(--serif);font-style:italic;font-size:22px;text-align:right;margin-top:24px;color:#6b5634}
+
+/* ---------- 12 месяцев ---------- */
+.months{display:grid;grid-template-columns:repeat(2,1fr);gap:26px 14px;margin-top:40px}
+.month{cursor:pointer}
+.ph{
+  position:relative;aspect-ratio:4/5;overflow:hidden;border-radius:3px;
+  background:var(--night-2);border:1px solid rgba(255,255,255,.06);
+}
+.ph img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .8s ease}
+.month:hover .ph img{transform:scale(1.04)}
+/* коллаж: большое фото + маленькое поверх в углу */
+.ph img.main{position:absolute;inset:0}
+.ph img.inset{
+  position:absolute;left:8px;bottom:8px;width:46%;height:auto;aspect-ratio:4/5;
+  border:3px solid var(--cream);border-radius:2px;box-shadow:0 8px 20px rgba(0,0,0,.45);z-index:2;
+}
+.month:hover .ph img.inset{transform:none}
+/* значок «тут записка» */
+.note{
+  position:absolute;top:8px;right:8px;z-index:3;width:30px;height:30px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;color:var(--gold);
+  background:rgba(14,21,34,.72);border:1px solid var(--line);
+  backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);
+}
+.note svg{width:14px;height:14px}
+.tap{text-align:center;color:var(--gold);font-size:12px;letter-spacing:.12em;margin-top:14px;opacity:.85}
+.tap svg{width:12px;height:12px;vertical-align:-1px;margin-right:6px}
+.ph .empty{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-family:var(--serif);font-style:italic;font-size:15px;color:#4d5668;
+}
+.m-name{margin-top:10px;font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--gold)}
+.m-cap{font-family:var(--serif);font-style:italic;font-size:17px;line-height:1.3;color:var(--text);margin-top:2px}
+
+/* ---------- финал ---------- */
+.final{text-align:center;padding-bottom:120px}
+.final .big{font-family:var(--serif);font-style:italic;font-size:clamp(44px,12vw,72px);line-height:1.05;color:var(--cream)}
+.final p{color:var(--text);margin:22px auto 0;max-width:460px}
+.final .sign{font-family:var(--serif);font-style:italic;font-size:22px;color:var(--gold);margin-top:26px}
+.count{margin-top:44px;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+.count b{display:block;font-family:var(--serif);font-weight:400;font-size:28px;letter-spacing:.04em;color:var(--cream);text-transform:none;margin-top:6px}
+
+/* ---------- просмотр фото ---------- */
+#lb{
+  position:fixed;inset:0;z-index:30;background:rgba(8,12,20,.94);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;
+  opacity:0;visibility:hidden;transition:opacity .35s,visibility .35s;
+}
+#lb.on{opacity:1;visibility:visible}
+#lb{display:block;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0;background:rgba(9,13,22,.985)}
+.lb-count{
+  position:fixed;top:calc(22px + env(safe-area-inset-top));left:0;right:0;text-align:center;z-index:31;
+  font-size:12px;letter-spacing:.2em;color:var(--muted);pointer-events:none;
+}
+.lb-nav{
+  position:fixed;top:50%;transform:translateY(-50%);z-index:31;
+  width:40px;height:40px;border-radius:50%;border:1px solid var(--line);
+  background:rgba(14,21,34,.75);color:var(--cream);cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);
+}
+.lb-nav svg{width:18px;height:18px}
+.lb-prev{left:8px}
+.lb-next{right:8px}
+.lb-in.from-r{animation:fromR .35s ease}
+.lb-in.from-l{animation:fromL .35s ease}
+@keyframes fromR{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}
+@keyframes fromL{from{opacity:0;transform:translateX(-28px)}to{opacity:1;transform:none}}
+@media (min-width:700px){.lb-prev{left:24px}.lb-next{right:24px}.lb-nav{width:48px;height:48px}}
+.lb-in{max-width:520px;margin:0 auto;padding:64px 22px 60px;min-height:100%;display:flex;flex-direction:column;justify-content:center}
+.lb-photos{display:flex;flex-direction:column;gap:10px}
+.lb-photos img{width:100%;max-height:70vh;object-fit:contain;border-radius:3px}
+#lb .m-name{margin-top:20px;text-align:center}
+#lb .m-cap{font-size:22px;text-align:center}
+.lb-text{
+  margin-top:18px;padding-top:18px;border-top:1px solid var(--line);
+  font-size:16px;line-height:1.85;color:var(--text);white-space:pre-line;
+}
+.lb-text:empty{display:none}
+.lb-x{
+  position:fixed;top:calc(12px + env(safe-area-inset-top));right:12px;z-index:31;
+  width:40px;height:40px;border-radius:50%;border:1px solid var(--line);
+  background:rgba(14,21,34,.8);color:var(--cream);font-size:22px;line-height:1;cursor:pointer;
+}
+
+#music{
+  position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:15;
+  width:42px;height:42px;border-radius:50%;border:1px solid var(--line);
+  background:rgba(14,21,34,.7);color:var(--gold);font-size:16px;cursor:pointer;
+  display:none;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+}
+#music.on{background:var(--gold);color:var(--night)}
+
+@media (min-width:700px){
+  .months{grid-template-columns:repeat(3,1fr);gap:34px 22px}
+  .title{font-size:44px}
+  .letter{padding:52px 56px 44px}
+}
+</style>
+</head>
+<body class="locked">
+
+<canvas id="snow"></canvas>
+
+<!-- ============ ВХОД ============ -->
+<div id="gate">
+  <div class="gate-box">
+    <svg class="star" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0l2.2 9.8L24 12l-9.8 2.2L12 24l-2.2-9.8L0 12l9.8-2.2z"/></svg>
+    <div class="eyebrow" id="gEyebrow"></div>
+    <div class="riddle" id="gRiddle"></div>
+    <form id="gForm" autocomplete="off">
+      <div class="field"><input id="answer" type="text" inputmode="text" placeholder="ответ"></div>
+      <button class="btn" type="submit">открыть</button>
+    </form>
+    <div id="hint"></div>
+  </div>
+</div>
+
+<!-- ============ САЙТ ============ -->
+<main id="site">
+  <section class="hero">
+    <div class="eyebrow" id="hEyebrow"></div>
+    <h1 id="hName"></h1>
+    <div class="nick" id="hNick"></div>
+    <div class="together"><b id="days">0</b><span id="hDaysLabel"></span></div>
+    <div class="scroll"></div>
+  </section>
+
+  <section>
+    <div class="divider reveal"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0l2.2 9.8L24 12l-9.8 2.2L12 24l-2.2-9.8L0 12l9.8-2.2z"/></svg></div>
+    <div class="letter reveal" id="letter"></div>
+  </section>
+
+  <section>
+    <h2 class="title reveal" id="yTitle"></h2>
+    <div class="sub reveal" id="ySub"></div>
+    <div class="tap reveal" id="yTap"></div>
+    <div class="months" id="months"></div>
+  </section>
+
+  <section class="final">
+    <div class="divider reveal"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0l2.2 9.8L24 12l-9.8 2.2L12 24l-2.2-9.8L0 12l9.8-2.2z"/></svg></div>
+    <div class="big reveal" id="fTitle"></div>
+    <p class="reveal" id="fText"></p>
+    <div class="sign reveal" id="fSign"></div>
+    <div class="count reveal"><span id="cLabel"></span><b id="countdown">—</b></div>
+  </section>
+</main>
+
+<div id="lb">
+  <button class="lb-x" aria-label="закрыть">×</button>
+  <div class="lb-count"></div>
+  <button class="lb-nav lb-prev" aria-label="предыдущее"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <button class="lb-nav lb-next" aria-label="следующее"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 5l7 7-7 7"/></svg></button>
+  <div class="lb-in"><div class="lb-photos"></div><div class="m-name"></div><div class="m-cap"></div><div class="lb-text"></div></div>
+</div>
+<button id="music" aria-label="музыка">♪</button>
+<audio id="audio" loop preload="none"></audio>
+
+<script>
+/* ================================================================
+   ВСЕ ТЕКСТЫ САЙТА — ТОЛЬКО ЗДЕСЬ.
+   Ищи (Ctrl+F) слово  ЗАПОЛНИ  — это места, которые надо вписать.
+
+   ПРАВИЛА, чтобы ничего не сломать:
+   1) Пиши ТОЛЬКО между двойными кавычками:   caption: "вот тут",
+   2) Кавычки " и запятые в конце строк НЕ удаляй.
+   3) Внутри текста не используй кавычки " — пиши «ёлочки».
+   4) Новая строка внутри записки — пиши \n   (пример: "Привет.\nКак дела?")
+   5) Сохрани файл (Ctrl+S) и обнови страницу в браузере.
+   Пока открываешь сайт у себя на компе, внизу справа будет красная
+   плашка со списком того, что ещё не заполнено. На выложенном сайте
+   её не будет.
+   ================================================================ */
+const CONFIG = {
+  since: "2021-01-14",               // дата начала отношений (для счётчика дней)
+
+  // ---------- 1. ЗАГАДКА НА ВХОДЕ (можно оставить как есть) ----------
+  gateEyebrow: "для Шушанны",
+  riddle: "Зима, середина января, всё в снегу. С этого дня у нас всё и началось. Какое это было число?",
+  answers: ["14.01.2021", "14.01.21", "14 января", "14 января 2021", "14"],  // какие ответы принимаются
+  hints: [                             // подсказки после 1-й, 2-й, 3-й ошибки
+    "Подумай ещё. Это наш день.",
+    "Подсказка: январь 2021-го.",
+    "Можно ввести так: ДД.ММ.ГГГГ"
+  ],
+
+  // ---------- 2. ПЕРВЫЙ ЭКРАН (можно оставить как есть) ----------
+  heroEyebrow: "с Новым годом",
+  name: "Ксюша",
+  nick: "моя Шушанна",
+  daysLabel: "дней вместе",
+
+  // ---------- 3. ПИСЬМО ----------
+  // каждая строка в кавычках = отдельный абзац; абзацев можно сколько угодно,
+  // главное — запятая после каждой строки, кроме последней
+  letter: [
+    "Это был очень хороший год, очередной год вместе, зай. Спасибо тебе за всё, мой котик, оставайся такой же нежной, доброй и любимой девочкой.",
+    "В новогоднюю ночь мы скажем друг другу то, что думаем, поэтому сейчас мне просто хочется кратко подвести итоги. Я очень тебя люблю.",
+    "Я был очень счастлив с тобой в этом году. Хочу, чтобы ты ослепляла меня своей улыбкой долгие годы. Это уже наш шестой Новый год вместе — многие дети младше, чем наши отношения."
+  ],
+  letterSign: "Твой Данилка",
+
+  // ---------- 4. ФОТО ПО МЕСЯЦАМ ----------
+  yearTitle: "Наш 2026",
+  yearSub: "по одному кадру на каждый месяц",
+  yearTap: "нажми на фото — там записка",
+  // caption — короткая подпись ПОД фото (2–5 слов, например «Питер, первый снег»)
+  // text    — записка, которая открывается ПО ТАПУ на фото (можно длинную)
+  months: [
+    { // ЯНВАРЬ
+      photo: "photos/1.jpg",
+      caption: "Начало года и мини-путешествие",
+      text: "Не успев отойти от египетского трипа, мы с тобой сразу же запланировали свои новогодние выходные и уехали вдвоём в новую для нас страну."
+    },
+    { // ФЕВРАЛЬ
+      photo: "photos/2.jpg",
+      caption: "Тихий февраль, зато с твоим рисунком",
+      text: "Спасибо тебе за твой прекрасный рисунок, котик."
+    },
+    { // МАРТ
+      photo: "photos/3.jpg",
+      caption: "Эра ИИ-слопа",
+      text: "Моя зайка познала мощь ИИ и стала делать довольно смешные фотокарточки (жаль, что лимит — 3 изображения)."
+    },
+    { // АПРЕЛЬ
+      photo: "photos/4.jpg",
+      caption: "За баранкой!",
+      text: "Именно тогда Фокинка стала ездить по правилам, ведь на дорогу выехала королева."
+    },
+    { // МАЙ
+      photo: "photos/5.jpg",
+      caption: "Права уже скоро, а машины нет",
+      text: "Очень мне понравилось, как мы с тобой ездили по салонам и присматривали новенький автомобиль. Рассмотрели много вариантов, но не купили — не понравилось."
+    },
+    { // ИЮНЬ
+      photo: "photos/6.jpg",
+      caption: "Июнь, первый месяц лета, и мы снова в футболках!",
+      text: "Прошло меньше пяти месяцев с последнего тёплого дня для нас — и снова солнышко, футболки и шорты."
+    },
+    { // ИЮЛЬ — коллаж: 7.jpg большое, 7-2.jpg маленькое в углу
+      photo: ["photos/7.jpg", "photos/7-2.jpg"],
+      caption: "Расставание",
+      text: "Этот месяц разделил нас: ты уехала к морю, а я — в холодные горы. Отпуск у нас удался. Да, он был на расстоянии, но мы провели отличное лето и были совсем рядом, на Кавказе, только в разных странах, хахаха."
+    },
+    { // АВГУСТ
+      photo: "photos/8.jpg",
+      caption: "Долгожданная встреча",
+      text: "До сих пор не могу забыть первую неделю после отпуска, как долго мы тогда любили друг друга. Никогда ещё расставание не давало таких сил на новые встречи!"
+    },
+    { // СЕНТЯБРЬ
+      photo: "photos/9.jpg",
+      caption: "Исполнение мечты",
+      text: "Пополнение табуна новым быстрым жеребцом."
+    },
+    { // ОКТЯБРЬ
+      photo: "photos/10.jpg",
+      caption: "Хеллоуин и новое путешествие",
+      text: "Моё путешествие в Карачев и тыковка для моей любимой."
+    },
+    { // НОЯБРЬ — коллаж: 11.jpg большое, 11-2.jpg маленькое в углу
+      photo: ["photos/11.jpg", "photos/11-2.jpg"],
+      caption: "Новые открытия и проводы в армию",
+      text: "ЦИРК — это что-то волшебное! Я очень рад, что благодаря тебе смог увидеть слонов и получить от цирка такой спектр эмоций, о котором даже не мечтал... А, ну и Федя ушёл, даже грустно."
+    },
+    { // ДЕКАБРЬ
+      photo: "photos/12.jpg",
+      caption: "Неожиданно и приятно",
+      text: "Обмен носками, и Новый год на носу! Очень люблю тебя, зайка. Надеюсь, тебе понравится мой небольшой подарок и 31-го ты будешь сиять от счастья, моя любовь."
+    }
+  ],
+
+  // ---------- 5. ФИНАЛ ----------
+  finalTitle: "С Новым годом",
+  finalText: "Пусть 2027-й будет таким же бурным на эмоции и интересным, как 2026-й.",   // можно поменять
+  finalSign: "Твой Данилка",
+  countdownLabel: "до Нового года",
+  countdownDone: "С Новым 2027!",
+
+  // ---------- 6. МУЗЫКА ----------
+  music: "music/song.mp3"              // положи песню в папку music с именем song.mp3; без музыки — поставь ""
+};
+/* ================================================================ */
+
+/* ---- красная плашка «что не заполнено» — только когда сайт открыт у тебя на компе ---- */
+(function () {
+  const local = location.protocol === "file:" || /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  if (!local) return;
+  const left = [];
+  const chk = (v, where) => { if (/ЗАПОЛНИ/.test(String(v))) left.push(where); };
+  CONFIG.letter.forEach((t, i) => chk(t, "письмо, абзац " + (i + 1)));
+  chk(CONFIG.letterSign, "подпись под письмом");
+  const MN = ["январь","февраль","март","апрель","май","июнь","июль","август","сентябрь","октябрь","ноябрь","декабрь"];
+  CONFIG.months.forEach((m, i) => { chk(m.caption, MN[i] + ": подпись под фото"); chk(m.text, MN[i] + ": записка"); });
+  chk(CONFIG.finalSign, "подпись в финале");
+  addEventListener("DOMContentLoaded", () => {
+    const box = document.createElement("div");
+    box.style.cssText = "position:fixed;left:10px;right:10px;bottom:10px;z-index:99;max-height:40vh;overflow:auto;background:#b3261e;color:#fff;font:13px/1.5 system-ui,sans-serif;padding:10px 14px;border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,.4)";
+    box.innerHTML = left.length
+      ? "<b>Ещё не заполнено (" + left.length + "):</b><br>" + left.join("<br>") + "<br><i style='opacity:.8'>видно только тебе на компе, нажми чтобы скрыть</i>"
+      : "<b>Всё заполнено ✓</b> — можно выкладывать. <i style='opacity:.8'>(нажми чтобы скрыть)</i>";
+    if (!left.length) box.style.background = "#2e7d32";
+    box.onclick = () => box.remove();
+    document.body.appendChild(box);
+  });
+})();
+
+const $ = id => document.getElementById(id);
+const MONTHS = ["январь","февраль","март","апрель","май","июнь","июль","август","сентябрь","октябрь","ноябрь","декабрь"];
+
+/* ---- тексты ---- */
+$("gEyebrow").textContent = CONFIG.gateEyebrow;
+$("gRiddle").textContent = CONFIG.riddle;
+$("hEyebrow").textContent = CONFIG.heroEyebrow;
+$("hName").textContent = CONFIG.name;
+$("hNick").textContent = CONFIG.nick;
+$("hDaysLabel").textContent = CONFIG.daysLabel;
+$("yTitle").textContent = CONFIG.yearTitle;
+$("ySub").textContent = CONFIG.yearSub;
+$("fTitle").textContent = CONFIG.finalTitle;
+$("fText").textContent = CONFIG.finalText;
+$("fSign").textContent = CONFIG.finalSign;
+$("cLabel").textContent = CONFIG.countdownLabel;
+
+const letter = $("letter");
+CONFIG.letter.forEach(t => { const p = document.createElement("p"); p.textContent = t; letter.appendChild(p); });
+const sign = document.createElement("div"); sign.className = "sign"; sign.textContent = CONFIG.letterSign; letter.appendChild(sign);
+
+/* ---- 12 месяцев ---- */
+const ENVELOPE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M3.5 6l8.5 7 8.5-7"/></svg>';
+const grid = $("months");
+const SHOTS = [];
+CONFIG.months.forEach((m, i) => {
+  const el = document.createElement("div");
+  el.className = "month reveal";
+  el.style.transitionDelay = (i % 3) * 0.08 + "s";
+  const list = (Array.isArray(m.photo) ? m.photo : [m.photo]).filter(Boolean);
+  const loaded = [];
+  el.innerHTML = '<div class="ph"><div class="empty">' + MONTHS[i] + '</div></div><div class="m-name"></div><div class="m-cap"></div>';
+  el.querySelector(".m-name").textContent = MONTHS[i];
+  el.querySelector(".m-cap").textContent = m.caption || "";
+  const ph = el.querySelector(".ph");
+  ph.insertAdjacentHTML("beforeend", '<div class="note" title="тут записка">' + ENVELOPE + '</div>');
+  list.forEach((src, k) => {
+    const img = new Image();
+    img.alt = MONTHS[i];
+    img.className = list.length > 1 ? (k === 0 ? "main" : "inset") : "";
+    img.onload = () => {
+      const empty = el.querySelector(".empty"); if (empty) empty.remove();
+      ph.appendChild(img);
+      loaded[k] = src;
+    };
+    img.src = src;
+  });
+  SHOTS[i] = loaded;
+  el.addEventListener("click", () => openLb(i));
+  grid.appendChild(el);
+});
+
+/* ---- просмотр фото с листанием ---- */
+let cur = -1;
+function showMonth(i, dir) {
+  const m = CONFIG.months[i], lb = $("lb"), inner = lb.querySelector(".lb-in");
+  const box = lb.querySelector(".lb-photos");
+  box.innerHTML = "";
+  SHOTS[i].filter(Boolean).forEach(s => { const im = new Image(); im.src = s; im.alt = MONTHS[i]; box.appendChild(im); });
+  lb.querySelector(".m-name").textContent = MONTHS[i];
+  lb.querySelector(".m-cap").textContent = m.caption || "";
+  lb.querySelector(".lb-text").textContent = m.text || "";
+  lb.querySelector(".lb-count").textContent = (i + 1) + " / " + CONFIG.months.length;
+  lb.scrollTop = 0;
+  inner.classList.remove("from-l", "from-r"); void inner.offsetWidth;
+  if (dir) inner.classList.add(dir > 0 ? "from-r" : "from-l");
+  cur = i;
+}
+function openLb(i) {
+  showMonth(i, 0);
+  $("lb").classList.add("on");
+  document.body.classList.add("locked");
+}
+function step(d) {
+  if (cur < 0) return;
+  const n = CONFIG.months.length;
+  showMonth((cur + d + n) % n, d);
+}
+function closeLb() { $("lb").classList.remove("on"); document.body.classList.remove("locked"); cur = -1; }
+$("lb").addEventListener("click", e => {
+  const t = e.target;
+  if (t.closest(".lb-prev")) return step(-1);
+  if (t.closest(".lb-next")) return step(1);
+  if (t === $("lb") || t.classList.contains("lb-in") || t.classList.contains("lb-x")) closeLb();
+});
+addEventListener("keydown", e => {
+  if (cur < 0) return;
+  if (e.key === "Escape") closeLb();
+  if (e.key === "ArrowRight") step(1);
+  if (e.key === "ArrowLeft") step(-1);
+});
+// свайп влево/вправо
+let sx = 0, sy = 0;
+$("lb").addEventListener("touchstart", e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+$("lb").addEventListener("touchend", e => {
+  const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) step(dx < 0 ? 1 : -1);
+}, { passive: true });
+$("yTap").innerHTML = ENVELOPE;
+$("yTap").appendChild(document.createTextNode(CONFIG.yearTap));
+
+/* ---- вход ---- */
+const norm = s => String(s).toLowerCase().replace(/ё/g, "е").replace(/[^0-9a-zа-я]/g, "");
+const accepted = CONFIG.answers.map(norm);
+let fails = 0;
+
+function enter(play) {
+  $("gate").classList.add("gone");
+  document.body.classList.remove("locked");
+  try { sessionStorage.setItem("ks-in", "1"); } catch (e) {}
+  if (CONFIG.music) {
+    const a = $("audio"), b = $("music");
+    a.src = CONFIG.music;
+    a.volume = 0.6;
+    a.addEventListener("canplay", () => { b.style.display = "block"; }, { once: true });
+    if (play) {
+      // после правильного ответа песня включается сама (тап по кнопке = разрешение браузера)
+      a.play().then(() => { b.classList.add("on"); b.style.display = "block"; }).catch(() => {});
+    } else {
+      a.load();
+    }
+  }
+}
+$("gForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const v = norm($("answer").value);
+  if (v && accepted.includes(v)) { $("answer").blur(); enter(true); return; }
+  const box = document.querySelector(".gate-box");
+  box.classList.remove("shake"); void box.offsetWidth; box.classList.add("shake");
+  $("hint").textContent = CONFIG.hints[Math.min(fails, CONFIG.hints.length - 1)] || "";
+  fails++;
+});
+try { if (sessionStorage.getItem("ks-in") === "1") enter(); } catch (e) {}
+
+/* ---- музыка ---- */
+$("music").addEventListener("click", () => {
+  const a = $("audio"), b = $("music");
+  if (a.paused) { a.play().then(() => b.classList.add("on")).catch(() => {}); }
+  else { a.pause(); b.classList.remove("on"); }
+});
+
+/* ---- счётчики ---- */
+const since = new Date(CONFIG.since + "T00:00:00");
+function tick() {
+  const now = new Date();
+  $("days").textContent = Math.floor((now - since) / 864e5).toLocaleString("ru-RU");
+  const ny = new Date(now.getFullYear() + 1, 0, 1);
+  let left = ny - now;
+  if (now.getMonth() === 0 && now.getDate() === 1) { $("countdown").textContent = CONFIG.countdownDone; return; }
+  const d = Math.floor(left / 864e5); left %= 864e5;
+  const h = Math.floor(left / 36e5); left %= 36e5;
+  const m = Math.floor(left / 6e4); const s = Math.floor(left % 6e4 / 1e3);
+  const p = n => String(n).padStart(2, "0");
+  $("countdown").textContent = d + " дн  " + p(h) + ":" + p(m) + ":" + p(s);
+}
+tick(); setInterval(tick, 1000);
+
+/* ---- появление при скролле ---- */
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: .12 });
+document.querySelectorAll(".reveal").forEach(el => io.observe(el));
+
+/* ---- снег (тихий) ---- */
+const cv = $("snow"), cx = cv.getContext("2d");
+const flakes = Array.from({ length: 70 }, () => ({ x: Math.random(), y: Math.random(), r: Math.random() * 1.6 + .5, v: Math.random() * .0008 + .0003, w: Math.random() * Math.PI * 2, o: Math.random() * .5 + .25 }));
+function snow() {
+  const W = innerWidth, H = innerHeight, dpr = devicePixelRatio || 1;
+  if (cv.width !== W * dpr || cv.height !== H * dpr) { cv.width = W * dpr; cv.height = H * dpr; }
+  cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  cx.clearRect(0, 0, W, H);
+  if (W && H) for (const f of flakes) {
+    f.y += f.v; f.w += .01;
+    if (f.y > 1.02) { f.y = -.02; f.x = Math.random(); }
+    cx.beginPath();
+    cx.arc((f.x + Math.sin(f.w) * .01) * W, f.y * H, f.r, 0, Math.PI * 2);
+    cx.fillStyle = "rgba(242,236,225," + f.o + ")";
+    cx.fill();
+  }
+  requestAnimationFrame(snow);
+}
+snow();
+</script>
+</body>
+</html>
