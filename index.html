@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="ru" class="gate-open">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -36,8 +36,13 @@ body.locked{overflow:hidden}
 #snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
 
 /* ---------- вход ---------- */
+html.gate-open, .gate-open body{height:100%;overflow:hidden;overscroll-behavior:none}
+.gate-open body{position:fixed;inset:0}
+.gate-open #site{display:none}
 #gate{
   position:fixed;inset:0;z-index:20;
+  top:var(--gate-top,0px);height:var(--gate-height,100dvh);
+  touch-action:pinch-zoom;overscroll-behavior:none;
   display:flex;align-items:center;justify-content:center;
   padding:24px;
   background:radial-gradient(120% 80% at 50% 0%, #1a2539 0%, var(--night) 60%);
@@ -70,6 +75,13 @@ body.locked{overflow:hidden}
 }
 .btn:hover,.btn:active{background:var(--gold);color:var(--night)}
 #hint{min-height:22px;margin-top:18px;font-size:13px;color:var(--muted);transition:opacity .4s}
+#gate.compact{padding:6px 18px}
+#gate.compact .star,#gate.compact .eyebrow{display:none}
+#gate.compact .riddle{font-size:19px;line-height:1.15;margin:0 0 4px}
+#gate.compact .btn,#gate.compact #hint{margin-top:5px}
+#gate.short .riddle,#gate.short #hint:empty{display:none}
+#gate.short #gForm{display:flex;align-items:center;gap:10px}
+#gate.short .btn{margin:0;padding:10px 14px}
 .shake{animation:shake .45s}
 @keyframes shake{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
 
@@ -525,7 +537,24 @@ const norm = s => String(s).toLowerCase().replace(/ё/g, "е").replace(/[^0-9a-z
 const accepted = CONFIG.answers.map(norm);
 let fails = 0;
 
+// Учитываем видимую часть экрана при открытой клавиатуре.
+const viewport = window.visualViewport || window;
+function fitGate() {
+  const gate = $("gate");
+  const height = viewport.height || innerHeight;
+  gate.style.setProperty("--gate-height", height + "px");
+  gate.style.setProperty("--gate-top", (viewport.offsetTop || 0) + "px");
+  gate.classList.toggle("compact", height < 440);
+  gate.classList.toggle("short", height < 225);
+}
+viewport.addEventListener("resize", fitGate);
+viewport.addEventListener("scroll", fitGate);
+fitGate();
+
 function enter(play) {
+  viewport.removeEventListener("resize", fitGate);
+  viewport.removeEventListener("scroll", fitGate);
+  document.documentElement.classList.remove("gate-open");
   $("gate").classList.add("gone");
   document.body.classList.remove("locked");
   try { sessionStorage.setItem("ks-in", "1"); } catch (e) {}
