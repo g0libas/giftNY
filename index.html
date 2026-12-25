@@ -455,13 +455,12 @@ const sign = document.createElement("div"); sign.className = "sign"; sign.textCo
 /* ---- 12 месяцев ---- */
 const ENVELOPE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M3.5 6l8.5 7 8.5-7"/></svg>';
 const grid = $("months");
-const SHOTS = [];
+const photoList = m => (Array.isArray(m.photo) ? m.photo : [m.photo]).filter(Boolean);
 CONFIG.months.forEach((m, i) => {
   const el = document.createElement("div");
   el.className = "month reveal";
   el.style.transitionDelay = (i % 3) * 0.08 + "s";
-  const list = (Array.isArray(m.photo) ? m.photo : [m.photo]).filter(Boolean);
-  const loaded = [];
+  const list = photoList(m);
   el.innerHTML = '<div class="ph"><div class="empty">' + MONTHS[i] + '</div></div><div class="m-name"></div><div class="m-cap"></div>';
   el.querySelector(".m-name").textContent = MONTHS[i];
   el.querySelector(".m-cap").textContent = m.caption || "";
@@ -474,11 +473,9 @@ CONFIG.months.forEach((m, i) => {
     img.onload = () => {
       const empty = el.querySelector(".empty"); if (empty) empty.remove();
       ph.appendChild(img);
-      loaded[k] = src;
     };
     img.src = src;
   });
-  SHOTS[i] = loaded;
   el.addEventListener("click", () => openLb(i));
   grid.appendChild(el);
 });
@@ -489,7 +486,13 @@ function showMonth(i, dir) {
   const m = CONFIG.months[i], lb = $("lb"), inner = lb.querySelector(".lb-in");
   const box = lb.querySelector(".lb-photos");
   box.innerHTML = "";
-  SHOTS[i].filter(Boolean).forEach(s => { const im = new Image(); im.src = s; im.alt = MONTHS[i]; box.appendChild(im); });
+  // Открываем снимки, даже если миниатюры ещё загружаются.
+  photoList(m).forEach(src => {
+    const im = new Image();
+    im.alt = MONTHS[i];
+    im.src = src;
+    box.appendChild(im);
+  });
   lb.querySelector(".m-name").textContent = MONTHS[i];
   lb.querySelector(".m-cap").textContent = m.caption || "";
   lb.querySelector(".lb-text").textContent = m.text || "";
